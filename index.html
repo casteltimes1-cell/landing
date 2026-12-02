@@ -223,6 +223,8 @@ function ponerFoto(s){foto.src=s;hero.classList.add('subida')}
 function ponerLogo(s){logoimg.src=s}
 if(IMAGEN_POR_DEFECTO) ponerFoto(IMAGEN_POR_DEFECTO);
 try{var g=localStorage.getItem('landing_foto');if(g)ponerFoto(g);var l=localStorage.getItem('landing_logo');if(l)ponerLogo(l)}catch(e){}
+/* si en la misma carpeta hay una imagen llamada foto.jpg (o .png/.webp), se usa sola: así todos ven tu foto con Deek y tu nombre */
+(function p(l){if(!l.length||hero.classList.contains('subida'))return;var im=new Image();im.onload=function(){if(!hero.classList.contains('subida'))ponerFoto(l[0])};im.onerror=function(){p(l.slice(1))};im.src=l[0]})(['foto.jpg','foto.jpeg','foto.png','foto.webp']);
 function leer(i,cb,k){var f=i.files[0];if(!f)return;var r=new FileReader();r.onload=function(){cb(r.result);try{localStorage.setItem(k,r.result)}catch(e){}};r.readAsDataURL(f)}
 var bt=document.getElementById('cambiar'); if(!MOSTRAR_BOTON_CAMBIAR)bt.style.display='none';
 bt.onclick=function(){document.getElementById('archivo').click()};
