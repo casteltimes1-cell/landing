@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="es" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>اكتشف العرض الحصري الآن</title>
+<title>25 dólares, 5 ventas | Deek</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
@@ -175,6 +175,10 @@ body:not(.lo) .t-p,body:not(.lo) .t-e,body:not(.lo) .df{display:none}
 
 /* ===== CUENTA (Etapa 1) ===== */
 body.wait #frame{visibility:hidden}
+.pw{position:relative}.pn .pw input{padding-right:50px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;border-radius:10px;background:none;color:#b9b3d6;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.eye:hover{color:#ffb41f}.eye svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.eye .off{display:none}.eye.on .off{display:block}.eye.on .o{display:none}
 .pn .ct{margin:6px 0 4px;font:800 18px system-ui;color:#fff}
 .pn .cs{margin:0 0 6px;color:#b9b3d6;font:500 13.5px/1.5 system-ui}
 .pn input[type=email],.pn input[type=password]{width:100%;padding:13px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.07);color:#fff;font:500 14px system-ui;outline:0}
@@ -227,6 +231,7 @@ body.wait #frame{visibility:hidden}
 <script>
 /* ===== AJUSTES FÁCILES ===== */
 var MOSTRAR_BOTON_CAMBIAR = true; // false = los visitantes NO ven el botón "Cambiar imagen"
+var VIDEO_POR_DEFECTO = "";      // link de YouTube que sale por defecto (vacío = ventana de video sin link)
 var IMAGEN_POR_DEFECTO = "";      // ejemplo: "personaje.png" (subida a GitHub junto a este archivo)
 
 var hero=document.getElementById('hero'), foto=document.getElementById('foto'), logoimg=document.getElementById('logoimg');
@@ -261,7 +266,7 @@ var FO=['Cairo','Merguda Serif','Ramadan Karim','Rubik','El Messiri','Lalezar','
 var FW={'Rubik':'400;700;800','El Messiri':'400;700','Lalezar':'400','Changa':'400;700;800','Baloo Bhaijaan 2':'400;700;800','Reem Kufi':'400;700','Tajawal':'400;700;800'};
 /* nombre, fondo, brillo derecha, brillo izquierda, brillo suave arriba */
 var TH=[['Violeta','#110e23','#381e76','#341c6c','#502e16'],['Medianoche','#080c1c','#1a3a8f','#14307a','#0f4a70'],['Océano','#06161c','#0e6f86','#0b5a73','#1a3f8f'],['Esmeralda','#07150f','#0f7a52','#0b6140','#14705f'],['Fucsia','#1a0716','#a3167a','#7d1163','#5a1a8f'],['Rubí','#1a0709','#9b1226','#7a0f20','#8a3a10'],['Atardecer','#1c0d10','#c2491f','#a02a52','#6b2fa3'],['Oro negro','#0d0b08','#8a6a14','#6e5410','#5a3a10'],['Grafito','#0c0d10','#2c3445','#252b38','#3a2f45'],['Aurora','#070d1c','#0fa36e','#7a2fd1','#1b6fd1'],['Cielo','#0a1a2e','#1f8fe0','#1a6fc0','#3fc1c9'],['Lavanda','#16102a','#7a5fd1','#6a4fc0','#c25fa0']];
-var DEF={name:'Tu Nombre',nf:'Lobster',lang:'ar',wa:'',link:'',yt:'',th:0,cu:'',font:'Cairo',sh:140,st:130,sn:100};
+var DEF={name:'Tu Nombre',nf:'Lobster',lang:'es',wa:'',link:'',yt:VIDEO_POR_DEFECTO,th:0,cu:'',font:'Cairo',sh:140,st:130,sn:100};
 var S=JSON.parse(JSON.stringify(DEF)),VIS=false;
 function $(i){return document.getElementById(i)}
 /* ===== DATOS SEGUROS: solo se aceptan valores válidos ===== */
@@ -290,12 +295,12 @@ function save(){if(VIS||!LO||!PAGE)return;clearTimeout(save.t);save.t=setTimeout
 function guardaDB(){tok().then(function(t){return api('/rest/v1/pages?user_id=eq.'+encodeURIComponent(SES.uid),{m:'PATCH',tok:t,b:{config:limpiar(S)},h:{Prefer:'return=minimal'}})}).catch(function(){toast('No se pudo guardar. Revisa tu internet.')})}
 function ytId(u){var m=(u||'').match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/);return m?m[1]:''}
 var VD={ar:'فيديو',es:'VIDEO',en:'VIDEO',ru:'ВИДЕО',fr:'VIDÉO',pt:'VÍDEO',it:'VIDEO'};
-function lbl(){$('vph').querySelector('span').textContent=ytId(S.yt)?(VD[S.lang]||'VIDEO'):'Pon aquí el link de tu video de YouTube'}
+function lbl(){$('vph').querySelector('span').textContent=(ytId(S.yt)||!LO)?(VD[S.lang]||'VIDEO'):'Pon aquí el link de tu video de YouTube'}
 var vid='';
 function thumb(id){var m='https://i.ytimg.com/vi/'+id+'/maxresdefault.jpg',q='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',im=new Image();
  function set(u){var p=$('vph');p.style.backgroundImage='linear-gradient(rgba(5,3,16,.12),rgba(5,3,16,.5)),url('+u+')';p.style.backgroundSize='cover';p.style.backgroundPosition='center'}
  im.onload=function(){set(im.width>200?m:q)};im.onerror=function(){set(q)};im.src=m;set(q)}
-function video(){var id=ytId(S.yt),no=!LO&&!id,dy=no?0:628,p=$('vph');$('in').style.setProperty('--dy',dy);$('frame').style.aspectRatio='1372 / '+(3115+dy);
+function video(){var id=ytId(S.yt),no=VIS&&!id,dy=no?0:628,p=$('vph');$('in').style.setProperty('--dy',dy);$('frame').style.aspectRatio='1372 / '+(3115+dy);
  $('vid').style.display=no?'none':'block';
  if(id!==vid){vid=id;$('vfr').innerHTML='';p.style.display='flex';p.style.backgroundImage='';p.classList.toggle('hv',!!id);
   if(id)thumb(id)}}
@@ -406,7 +411,9 @@ function errTxt(e){var c=e.code||'',m=(e.message||'').toLowerCase();
  if(c=='validation_failed'||c=='email_address_invalid')return'Revisa que el correo esté bien escrito.';
  if(c=='same_password')return'La contraseña nueva debe ser distinta a la anterior.';
  if(e.status===undefined)return'No hay conexión con el servidor. Revisa tu internet.';
- return'No se pudo completar. Inténtalo de nuevo.'}
+ return'No se pudo completar. Inténtalo de nuevo. (Detalle: '+(e.code||e.status)+' · '+String(e.message||'').slice(0,140)+')'}
+var EYE='<svg class="o" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.6A17 17 0 0 0 2 12s3.6 7 10 7c1.7 0 3.2-.4 4.5-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+function PW(ac){return'<div class="pw"><input type="password" id="cp1" autocomplete="'+ac+'"><button type="button" class="eye" data-a="ojo" aria-label="Mostrar contraseña">'+EYE+'</button></div>'}
 function msg(t,ok){var m=$('cm');if(m){m.textContent=t||'';m.className='msg'+(t?(ok?' ok':' er'):'')}}
 function ocupa(b,on){b.disabled=on;b.style.opacity=on?.6:1}
 function listo(){document.body.classList.remove('wait')}
@@ -420,7 +427,7 @@ function entrar(){document.body.classList.add('wait');
  .then(function(t){return api('/rest/v1/pages?user_id=eq.'+encodeURIComponent(SES.uid)+'&select=username,config&limit=1',{tok:t})})
  .then(function(r){PAGE=r&&r[0]?r[0].username:'';
   if(PAGE)Object.assign(S,limpiar(r[0].config));
-  else{try{var lg=localStorage.getItem('landing_cfg2');if(lg)Object.assign(S,limpiar(JSON.parse(lg)))}catch(e){}if(!S.name||S.name=='Tu Nombre')S.name=SES.name||S.name}
+  else{try{var lg=localStorage.getItem('landing_cfg2');if(lg){var lo=limpiar(JSON.parse(lg));delete lo.lang;Object.assign(S,lo)}}catch(e){}if(!S.name||S.name=='Tu Nombre')S.name=SES.name||S.name}
   CM='inicio';modo();llenar();apply();cargaLocal();listo();
   if(!PAGE){CM='user';cuentaUI();abrir('c')}},
  function(e){modo();apply();listo();toast(SES?'No se pudo conectar. Revisa tu internet.':'Tu sesión venció. Inicia sesión de nuevo.')})}
@@ -432,10 +439,10 @@ function hashSes(){var h=location.hash;if(h.length<2)return;var p=new URLSearchP
  SES=null;sesDesde({access_token:p.get('access_token'),refresh_token:p.get('refresh_token'),expires_in:p.get('expires_in')});
  if(p.get('type')=='recovery')REC=true}
 function cuentaUI(){var p=$('pn-c');if(!p)return;var h='';
- if(REC&&SES)h='<p class="ct">Crea tu nueva contraseña</p><label>Nueva contraseña (mínimo 8)</label><input type="password" id="cp1" autocomplete="new-password"><div class="msg" id="cm"></div><button class="cp go" data-a="nueva">Guardar contraseña</button>';
+ if(REC&&SES)h='<p class="ct">Crea tu nueva contraseña</p><label>Nueva contraseña (mínimo 8)</label>'+PW('new-password')+'<div class="msg" id="cm"></div><button class="cp go" data-a="nueva">Guardar contraseña</button>';
  else if(!SES){
-  if(CM=='reg')h='<p class="ct">Crea tu cuenta gratis</p><label>Tu nombre</label><input type="text" id="cn" maxlength="60" autocomplete="name"><label>Correo</label><input type="email" id="ce" autocomplete="email" autocapitalize="off"><label>Contraseña (mínimo 8)</label><input type="password" id="cp1" autocomplete="new-password"><div class="msg" id="cm"></div><button class="cp go" data-a="reg">Crear mi cuenta</button><button class="lk" data-a="m:login">Ya tengo cuenta · Iniciar sesión</button>';
-  else if(CM=='login')h='<p class="ct">Iniciar sesión con correo</p><label>Correo</label><input type="email" id="ce" autocomplete="email" autocapitalize="off"><label>Contraseña</label><input type="password" id="cp1" autocomplete="current-password"><div class="msg" id="cm"></div><button class="cp go" data-a="login">Entrar</button><button class="lk" data-a="m:olvide">Olvidé mi contraseña</button><button class="lk" data-a="m:reg">Crear cuenta nueva</button>';
+  if(CM=='reg')h='<p class="ct">Crea tu cuenta gratis</p><label>Tu nombre</label><input type="text" id="cn" maxlength="60" autocomplete="name"><label>Correo</label><input type="email" id="ce" autocomplete="email" autocapitalize="off"><label>Contraseña (mínimo 8)</label>'+PW('new-password')+'<div class="msg" id="cm"></div><button class="cp go" data-a="reg">Crear mi cuenta</button><button class="lk" data-a="m:login">Ya tengo cuenta · Iniciar sesión</button>';
+  else if(CM=='login')h='<p class="ct">Iniciar sesión con correo</p><label>Correo</label><input type="email" id="ce" autocomplete="email" autocapitalize="off"><label>Contraseña</label>'+PW('current-password')+'<div class="msg" id="cm"></div><button class="cp go" data-a="login">Entrar</button><button class="lk" data-a="m:olvide">Olvidé mi contraseña</button><button class="lk" data-a="m:reg">Crear cuenta nueva</button>';
   else if(CM=='olvide')h='<p class="ct">Olvidé mi contraseña</p><p class="cs">Escribe tu correo y te enviamos un enlace para crear una contraseña nueva.</p><label>Correo</label><input type="email" id="ce" autocomplete="email" autocapitalize="off"><div class="msg" id="cm"></div><button class="cp go" data-a="olvide">Enviarme el enlace</button><button class="lk" data-a="m:login">Volver</button>';
   else if(CM=='enviado')h='<p class="ct">Revisa tu correo ✉️</p><p class="cs">'+esc(CMSG)+'</p><button class="sec" data-a="m:login">Iniciar sesión</button>';
   else h='<p class="ct">Crea tu página gratis</p><p class="cs">Regístrate con tu correo y consigue tu propio link.</p><button class="cp" data-a="m:reg">Registrarme</button><button class="sec" data-a="m:login">Iniciar sesión con correo</button>'}
@@ -468,6 +475,7 @@ function doUser(b){var u=$('cu').value.trim().toLowerCase();
  tok().then(function(t){return api('/rest/v1/pages',{m:'POST',tok:t,b:{user_id:SES.uid,username:u,config:limpiar(S)},h:{Prefer:'return=minimal'}})}).then(function(){PAGE=u;try{localStorage.removeItem('landing_cfg2')}catch(e){}modo();llenar();cargaLocal();toast('¡Tu página está lista!')}).catch(function(e){ocupa(b,false);msg(e.code=='23505'?'Ese nombre ya está ocupado. Prueba con otro.':e.code=='23514'?'Ese nombre no es válido. Prueba con otro.':errTxt(e))})}
 function doSalir(){var t=SES&&SES.at;(t?api('/auth/v1/logout',{m:'POST',tok:t}).catch(function(){}):Promise.resolve()).then(function(){SES=null;sesGuarda();location.href=location.pathname})}
 $('pn-c').addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b||b.disabled)return;var a=b.dataset.a;
+ if(a=='ojo'){var ip=b.parentNode.querySelector('input'),sh=ip.type=='password';ip.type=sh?'text':'password';b.classList.toggle('on',sh);b.setAttribute('aria-label',sh?'Ocultar contraseña':'Mostrar contraseña');return}
  if(a.slice(0,2)=='m:'){CM=a.slice(2);cuentaUI();return}
  var f={reg:doReg,login:doLogin,olvide:doOlvide,nueva:doNueva,user:doUser,salir:doSalir,copiar:copiar,mia:function(){location.href=location.pathname},ver:function(){window.open(location.origin+location.pathname+'?u='+PAGE,'_blank')}}[a];if(f)f(b)});
 $('pn-c').addEventListener('keydown',function(e){if(e.key=='Enter'&&e.target.tagName=='INPUT'){var g=$('pn-c').querySelector('.go');if(g)g.click()}});
