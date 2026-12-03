@@ -201,6 +201,11 @@ body.wait #frame{visibility:hidden}
 .sec{padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.07);color:#fff;font:700 14px system-ui;cursor:pointer}
 .lk{display:block;width:100%;margin-top:12px;padding:8px;border:0;background:none;color:#ffb41f;font:600 13px system-ui;cursor:pointer;text-decoration:underline}
 .msg{margin-top:12px;font:600 13px/1.4 system-ui}.msg.er{color:#ff8a8a}.msg.ok{color:#8affc1}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.st div{background:rgba(255,255,255,.07);border-radius:12px;padding:10px 6px;text-align:center}
+.st b{display:block;font:800 21px system-ui;color:#ffb41f}.st span{font:600 11px system-ui;color:#b9b3d6}
+.it{padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.06);margin-top:8px}.it b{font:700 14px system-ui}.it small{display:block;margin-top:3px;word-break:break-all}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row2 .sec{margin-top:10px}
 .lkb{padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.25);color:#fff;font:600 13px system-ui;word-break:break-all}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
@@ -254,7 +259,7 @@ var FOTO_DEF=foto.src;
 function ponerFoto(s){foto.src=s;hero.classList.add('subida')}
 function ponerLogo(s){logoimg.src=s}
 if(IMAGEN_POR_DEFECTO) ponerFoto(IMAGEN_POR_DEFECTO);
-var LO=false,PAGE='',CM='inicio',CMSG='',REC=false,PU='';
+var LO=false,PAGE='',CM='inicio',CMSG='',REC=false,PU='',ADM=false,PD=[],PQ='';
 /* si en la misma carpeta hay una imagen llamada foto.jpg (o .png/.webp), se usa sola: así todos ven tu foto con Deek y tu nombre */
 (function p(l){if(!l.length||hero.classList.contains('subida'))return;var im=new Image();im.onload=function(){if(!hero.classList.contains('subida'))ponerFoto(l[0])};im.onerror=function(){p(l.slice(1))};im.src=l[0]})(['foto.jpg','foto.jpeg','foto.png','foto.webp']);
 function leer(i,cb,k){var f=i.files[0];if(!f)return;var r=new FileReader();r.onload=function(){cb(r.result);try{localStorage.setItem(k,r.result)}catch(e){}};r.readAsDataURL(f)}
@@ -443,14 +448,14 @@ function cargaLocal(){if(!SES||!LO)return;try{var kf='landing_foto_'+SES.uid,kl=
  if(l)ponerLogo(l)}catch(e){}}
 function entrar(){document.body.classList.add('wait');
  return tok().then(function(t){if(SES.uid&&SES.email)return t;return api('/auth/v1/user',{tok:t}).then(function(u){SES.uid=u.id;SES.email=u.email;SES.name=(u.user_metadata&&u.user_metadata.full_name)||'';sesGuarda();return t})})
- .then(function(t){return api('/rest/v1/pages?user_id=eq.'+encodeURIComponent(SES.uid)+'&select=username,config&limit=1',{tok:t})})
- .then(function(r){PAGE=r&&r[0]?r[0].username:'';
+ .then(function(t){return Promise.all([api('/rest/v1/pages?user_id=eq.'+encodeURIComponent(SES.uid)+'&select=username,config&limit=1',{tok:t}),api('/rest/v1/profiles?id=eq.'+encodeURIComponent(SES.uid)+'&select=is_admin&limit=1',{tok:t}).catch(function(){return null})])})
+ .then(function(rs){var r=rs[0];ADM=!!(rs[1]&&rs[1][0]&&rs[1][0].is_admin);PAGE=r&&r[0]?r[0].username:'';
   if(PAGE)Object.assign(S,limpiar(r[0].config));
   else{try{var lg=localStorage.getItem('landing_cfg2');if(lg){var lo=limpiar(JSON.parse(lg));delete lo.lang;Object.assign(S,lo)}}catch(e){}if(!S.name||S.name=='Tu Nombre')S.name=SES.name||S.name}
   CM='inicio';modo();llenar();apply();cargaLocal();fotoUI(listo);
   if(!PAGE){CM='user';cuentaUI();abrir('c')}},
  function(e){modo();apply();listo();toast(SES?'No se pudo conectar. Revisa tu internet.':'Tu sesión venció. Inicia sesión de nuevo.')})}
-function cargaVisitante(u){api('/rest/v1/pages?username=eq.'+encodeURIComponent(u)+'&select=config&limit=1').then(function(r){if(r&&r[0])Object.assign(S,limpiar(r[0].config));else toast('Esa página no existe.')},function(){toast('No se pudo cargar la página.')}).then(function(){modo();apply();fotoUI(listo)})}
+function cargaVisitante(u){api('/rest/v1/pages?username=eq.'+encodeURIComponent(u)+'&select=config&limit=1').then(function(r){if(r&&r[0]){Object.assign(S,limpiar(r[0].config));trackVisita()}else toast('Esa página no existe.')},function(){toast('No se pudo cargar la página.')}).then(function(){modo();apply();fotoUI(listo)})}
 function hashSes(){var h=location.hash;if(h.length<2)return;var p=new URLSearchParams(h.slice(1));
  if(!p.get('access_token')&&!p.get('error'))return;
  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
@@ -467,8 +472,10 @@ function cuentaUI(){var p=$('pn-c');if(!p)return;var h='';
   else h='<p class="ct">Crea tu página gratis</p><p class="cs">Regístrate con tu correo y consigue tu propio link.</p><button class="cp" data-a="m:reg">Registrarme</button><button class="sec" data-a="m:login">Iniciar sesión con correo</button>'}
  else if(VIS)h='<p class="ct">Sesión iniciada</p><p class="cs">'+esc(SES.email||'')+'</p><button class="cp" data-a="mia">Ir a mi página</button><button class="sec" data-a="salir">Cerrar sesión</button>';
  else if(!PAGE)h='<p class="ct">Elige el nombre de tu link</p><p class="cs">Será tu dirección personal. Solo letras minúsculas, números, guion (-) y guion bajo (_). De 3 a 30 caracteres.</p><label>Nombre del link</label><input type="text" id="cu" maxlength="30" autocapitalize="off" autocomplete="off" placeholder="juan"><small id="cv"></small><div class="msg" id="cm"></div><button class="cp go" data-a="user">Crear mi página</button><button class="lk" data-a="salir">Cerrar sesión</button>';
- else h='<p class="ct">¡Tu página está lista!</p><label>Tu link</label><div class="lkb">'+esc(location.origin+location.pathname+'?u='+PAGE)+'</div><button class="cp" data-a="copiar">🔗 Copiar mi link</button><button class="sec" data-a="ver">Ver mi página</button><small>Cuenta: '+esc(SES.email||'')+' · Plan gratis</small><button class="lk" data-a="salir">Cerrar sesión</button>';
- p.innerHTML=h}
+ else if(CM=='panel'&&ADM)h=panelHTML();
+ else h='<p class="ct">¡Tu página está lista!</p><label>Tu link</label><div class="lkb">'+esc(location.origin+location.pathname+'?u='+PAGE)+'</div><button class="cp" data-a="copiar">🔗 Copiar mi link</button><button class="sec" data-a="ver">Ver mi página</button><label>Mis estadísticas</label><div class="st"><div><b id="e1">–</b><span>Visitas</span></div><div><b id="e2">–</b><span>WhatsApp</span></div><div><b id="e3">–</b><span>Botón naranja</span></div></div><small id="e4">Cuenta las visitas de otras personas, no las tuyas.</small>'+(ADM?'<button class="sec" data-a="m:panel">👑 Panel de dueño</button>':'')+'<small>Cuenta: '+esc(SES.email||'')+' · Plan gratis</small><button class="lk" data-a="salir">Cerrar sesión</button>';
+ p.innerHTML=h;if($('pq'))$('pq').value=PQ;
+ if(SES&&!VIS&&PAGE&&!REC){if(CM=='panel'&&ADM)cargaPanel();else cargaStats()}}
 var EM=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function doReg(b){var n=$('cn').value.trim(),em=$('ce').value.trim(),pw=$('cp1').value;
  if(!n)return msg('Escribe tu nombre.');if(!EM.test(em))return msg('Escribe un correo válido.');if(pw.length<8)return msg('La contraseña debe tener al menos 8 caracteres.');
@@ -496,9 +503,10 @@ function doSalir(){var t=SES&&SES.at;(t?api('/auth/v1/logout',{m:'POST',tok:t}).
 $('pn-c').addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b||b.disabled)return;var a=b.dataset.a;
  if(a=='ojo'){var ip=b.parentNode.querySelector('input'),sh=ip.type=='password';ip.type=sh?'text':'password';b.classList.toggle('on',sh);b.setAttribute('aria-label',sh?'Ocultar contraseña':'Mostrar contraseña');return}
  if(a.slice(0,2)=='m:'){CM=a.slice(2);cuentaUI();return}
- var f={reg:doReg,login:doLogin,olvide:doOlvide,nueva:doNueva,user:doUser,salir:doSalir,copiar:copiar,mia:function(){location.href=location.pathname},ver:function(){window.open(location.origin+location.pathname+'?u='+PAGE,'_blank')}}[a];if(f)f(b)});
+ var f={reg:doReg,login:doLogin,olvide:doOlvide,nueva:doNueva,user:doUser,salir:doSalir,copiar:copiar,pcsv:pcsv,pcorreos:function(){var m=pfil().map(function(x){return x.e}).filter(Boolean);copiaTxt(m.join(', '),'Correos copiados ('+m.length+')')},mia:function(){location.href=location.pathname},ver:function(){window.open(location.origin+location.pathname+'?u='+PAGE,'_blank')}}[a];if(f)f(b)});
 $('pn-c').addEventListener('keydown',function(e){if(e.key=='Enter'&&e.target.tagName=='INPUT'){var g=$('pn-c').querySelector('.go');if(g)g.click()}});
-$('pn-c').addEventListener('input',function(e){if(e.target.id=='cu'){var v=e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g,'');if(v!=e.target.value)e.target.value=v;$('cv').textContent=v?(location.origin+location.pathname+'?u='+v):''}});
+$('pn-c').addEventListener('input',function(e){if(e.target.id=='pq'){PQ=e.target.value;listaPanel()}
+ if(e.target.id=='cu'){var v=e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g,'');if(v!=e.target.value)e.target.value=v;$('cv').textContent=v?(location.origin+location.pathname+'?u='+v):''}});
 
 /* ===== FOTO EN EL SERVIDOR (Etapa 2) ===== */
 function furl(p){return SB+'/storage/v1/object/public/fotos/'+p}
@@ -527,6 +535,38 @@ function subeFoto(f){if(!/^image\//.test(f.type)){toast('Elige una imagen (JPG, 
    if(!r.ok)return r.text().then(function(x){var e=new Error(x);e.status=r.status;throw e});return path})})})
  .then(function(path){var old=S.foto;S.foto=path;fotoUI();return patchCfg().then(function(){borraFoto(old);toast('¡Foto guardada!')},function(e){S.foto=old;fotoUI();throw e})})
  .catch(function(e){toast('No se pudo subir la foto. '+(e&&e.status?'(Código '+e.status+')':'Revisa tu internet.'))})}
+
+/* ===== ESTADÍSTICAS Y PANEL (Etapa 3) ===== */
+function track(k){if(!PU)return;function go(t){return api('/rest/v1/rpc/track',{m:'POST',tok:t,b:{p_username:PU,p_kind:k}})}
+ (SES?tok().then(go,function(){return go()}):go()).catch(function(){})}
+function trackVisita(){if(!PU)return;try{var d=new Date(),hoy=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),key='landing_v_'+PU+'_'+hoy;
+ if(localStorage.getItem(key))return;
+ for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf('landing_v_')==0&&k.slice(-hoy.length)!=hoy)localStorage.removeItem(k)}
+ localStorage.setItem(key,'1')}catch(e){}track('visit')}
+$('b1').addEventListener('click',function(){if(S.link.trim())track('cta')});
+$('fc').addEventListener('click',function(){if(S.wa.replace(/\D/g,''))track('wa')});
+function cargaStats(){tok().then(function(t){return api('/rest/v1/rpc/mis_stats',{m:'POST',tok:t,b:{}})}).then(function(r){if(!r||!$('e1'))return;
+ $('e1').textContent=r.v;$('e2').textContent=r.w;$('e3').textContent=r.c;
+ $('e4').textContent='Últimos 7 días: '+r.v7+' visitas · '+r.w7+' toques en WhatsApp · '+r.c7+' en el botón naranja. No cuenta tus propias visitas.'},function(){})}
+function panelHTML(){return'<button class="lk" data-a="m:inicio" style="text-align:left;margin:0 0 4px">← Volver</button><p class="ct">Panel de dueño</p><div class="st" id="pst"><div><b>–</b><span>Registrados</span></div><div><b>–</b><span>Con página</span></div><div><b>–</b><span>Visitas</span></div></div><input type="text" id="pq" placeholder="Buscar nombre, correo o link" autocomplete="off"><div class="row2"><button class="sec" data-a="pcorreos">Copiar correos</button><button class="sec" data-a="pcsv">Descargar lista</button></div><div id="plist"><small>Cargando…</small></div>'}
+function pagina(path,t,o,acc){o=o||0;acc=acc||[];return api('/rest/v1/'+path+(path.indexOf('?')>-1?'&':'?')+'limit=1000&offset='+o,{tok:t}).then(function(r){r=r||[];acc=acc.concat(r);return(r.length>=1000&&o<19000)?pagina(path,t,o+1000,acc):acc})}
+function cargaPanel(){tok().then(function(t){return Promise.all([pagina('profiles?select=id,full_name,email,whatsapp,plan,created_at&order=created_at.desc',t),pagina('pages?select=user_id,username,config',t),api('/rest/v1/rpc/admin_stats',{m:'POST',tok:t,b:{}})])}).then(function(r){
+ var pg={},st={};r[1].forEach(function(x){pg[x.user_id]=x});(r[2]||[]).forEach(function(x){st[x.user_id]=x});
+ PD=r[0].map(function(x){var g=pg[x.id]||{},s=st[x.id]||{},c=g.config||{};return{n:x.full_name||'',e:x.email||'',w:String(c.wa||x.whatsapp||'').replace(/\D/g,''),u:g.username||'',pl:x.plan||'free',f:x.created_at||'',v:+s.visits||0,wa:+s.wa||0,c:+s.cta||0}});
+ var b=document.querySelectorAll('#pst b');if(b.length==3){b[0].textContent=PD.length;b[1].textContent=PD.filter(function(x){return x.u}).length;b[2].textContent=PD.reduce(function(a,x){return a+x.v},0)}
+ listaPanel()},function(){var l=$('plist');if(l)l.innerHTML='<small>No se pudo cargar la lista. Revisa tu internet y que tu cuenta sea de dueño.</small>'})}
+function pfil(){var q=PQ.trim().toLowerCase();return q?PD.filter(function(x){return(x.n+' '+x.e+' '+x.u).toLowerCase().indexOf(q)>-1}):PD}
+function listaPanel(){var l=$('plist');if(!l)return;var a=pfil(),h='';
+ a.slice(0,200).forEach(function(x){h+='<div class="it"><b>'+esc(x.n||'(sin nombre)')+'</b><small>'+esc(x.e)+'</small><small>'+(x.u?esc(location.origin+location.pathname+'?u='+x.u):'Aún sin página')+(x.w?' · WhatsApp '+esc(x.w):'')+'</small><small>'+esc(x.f?new Date(x.f).toLocaleDateString('es-BO'):'')+' · '+esc(x.pl)+' · 👁 '+x.v+' · WA '+x.wa+' · 🟠 '+x.c+'</small></div>'});
+ if(a.length>200)h+='<small>Mostrando 200 de '+a.length+'. Usa el buscador.</small>';
+ if(!a.length)h='<small>No hay resultados.</small>';l.innerHTML=h}
+function copiaTxt(t,okm){function ok(){toast(okm)}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();
+ function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){toast('No se pudo copiar')}a.remove()}}
+function csvc(v){v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}
+function pcsv(){var rows=[['Nombre','Correo','WhatsApp','Usuario','Link','Plan','Registro','Visitas','Toques WhatsApp','Toques boton naranja']].concat(pfil().map(function(x){return[x.n,x.e,x.w,x.u,x.u?location.origin+location.pathname+'?u='+x.u:'',x.pl,x.f?x.f.slice(0,10):'',x.v,x.wa,x.c]}));
+ var t='\ufeff'+rows.map(function(r){return r.map(csvc).join(',')}).join('\r\n'),b=new Blob([t],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(b);a.download='deek-registrados.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},3000);toast('Lista descargada ('+(rows.length-1)+')')}
 function init(){hashSes();setTimeout(listo,6000);
  if(PU){document.body.classList.add('wait');cargaVisitante(PU);return}
  if(REC&&SES){modo();apply();abrir('c');listo();return}
