@@ -208,6 +208,18 @@ body:not(.lo) .t-p,body:not(.lo) .t-e,body:not(.lo) .df{display:none}
 .st b{display:block;font:800 21px system-ui;color:#ffb41f}.st span{font:600 11px system-ui;color:#b9b3d6}
 .it{padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.06);margin-top:8px}.it b{font:700 14px system-ui}.it small{display:block;margin-top:3px;word-break:break-all}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row2 .sec{margin-top:10px}
+.sp{color:#00cefc;font-weight:800}
+.spb{margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid rgba(0,206,252,.55);background:rgba(0,206,252,.10);color:#e6f9ff;font:600 13.5px/1.5 system-ui}
+.leg{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(8,5,22,.72);backdrop-filter:blur(6px)}
+.leg.on{display:flex}
+.legb{width:min(100%,560px);max-height:88vh;display:flex;flex-direction:column;border-radius:20px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(180deg,#241b4d,#150f33);color:#fff;font-family:system-ui,'Segoe UI',Roboto,sans-serif;direction:ltr;text-align:left;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.legh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;border-bottom:1px solid rgba(255,255,255,.12)}
+.legh b{font:800 18px system-ui}
+.legh button{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:16px;cursor:pointer}
+.legc{padding:6px 18px 20px;overflow:auto;font:400 14px/1.6 system-ui;color:#d9d4ee}
+.legc h4{margin:16px 0 4px;font:800 14.5px system-ui;color:#fff}
+.legc p,.legc ul{margin:4px 0}.legc ul{padding-left:20px}.legc li{margin:3px 0}
+.legc small{display:block;margin-top:14px;color:#9d96bd}
 .lkb{padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.25);color:#fff;font:600 13px system-ui;word-break:break-all}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
@@ -250,6 +262,7 @@ body:not(.lo) .t-p,body:not(.lo) .t-e,body:not(.lo) .df{display:none}
 
 <input type="file" id="archivo" accept="image/*" hidden><input type="file" id="archivoLogo" accept="image/*" hidden>
 
+<div class="leg" id="leg" role="dialog" aria-modal="true" aria-labelledby="legt"><div class="legb"><div class="legh"><b id="legt"></b><button id="legx" aria-label="Cerrar">✕</button></div><div class="legc" id="legc"></div></div></div>
 <script>
 /* ===== AJUSTES FÁCILES ===== */
 var MOSTRAR_BOTON_CAMBIAR = true; // false = los visitantes NO ven el botón "Cambiar imagen"
@@ -274,17 +287,16 @@ document.getElementById('archivoLogo').onchange=function(){if(!LO||!SES)return;l
 
 /* ===== IDIOMAS ===== */
 var D={
-ar:{t:'<i class="w">25</i> <i class="o">دولاراً،</i> <i class="o">5</i> <i class="w">مبيعات</i>',s:'ومليون فرصة للفوز.',b1:'سجّل اليوم في Deek',b2:'عرض التفاصيل والشروط',c1:'ضمان الرضا',c2:'دعم فوري 24/7',c3:'عروض لفترة محدودة',f1:'سياسة الخصوصية',f2:'الشروط والأحكام',f3:'تواصل معنا',v:'شاهد الفيديو'},
-es:{t:'<i class="w">25</i> <i class="o">dólares,</i> <i class="o">5</i> <i class="w">ventas</i>',s:'y un millón de posibilidades de ganar.',b1:'Regístrate hoy mismo en Deek',b2:'Ver detalles y condiciones',c1:'Garantía de satisfacción',c2:'Soporte inmediato 24/7',c3:'Ofertas por tiempo limitado',f1:'Política de privacidad',f2:'Términos y condiciones',f3:'Contáctanos',v:'VER VIDEO'},
+ es:{t:'<i class="w">25</i> <i class="o">dólares,</i> <i class="o">5</i> <i class="w">ventas</i>',s:'y un millón de posibilidades de ganar.',b1:'Regístrate hoy mismo en Deek',b2:'Ver detalles y condiciones',c1:'Garantía de satisfacción',c2:'Soporte inmediato 24/7',c3:'Ofertas por tiempo limitado',f1:'Política de privacidad',f2:'Términos y condiciones',f3:'Contáctanos',v:'VER VIDEO'},
 en:{t:'<i class="w">25</i> <i class="o">dollars,</i> <i class="o">5</i> <i class="w">sales</i>',s:'and a million chances to win.',b1:'Sign up today on Deek',b2:'View details and terms',c1:'Satisfaction guaranteed',c2:'Instant support 24/7',c3:'Limited-time offers',f1:'Privacy policy',f2:'Terms and conditions',f3:'Contact us',v:'WATCH VIDEO'},
 ru:{t:'<i class="w">25</i> <i class="o">долларов,</i> <i class="o">5</i> <i class="w">продаж</i>',s:'и миллион шансов на победу.',b1:'Зарегистрируйтесь в Deek сегодня',b2:'Подробности и условия',c1:'Гарантия удовлетворения',c2:'Мгновенная поддержка 24/7',c3:'Предложения на ограниченное время',f1:'Политика конфиденциальности',f2:'Условия использования',f3:'Свяжитесь с нами',v:'СМОТРЕТЬ ВИДЕО'},
 fr:{t:'<i class="w">25</i> <i class="o">dollars,</i> <i class="o">5</i> <i class="w">ventes</i>',s:'et un million de chances de gagner.',b1:'Inscrivez-vous dès aujourd’hui sur Deek',b2:'Voir les détails et conditions',c1:'Satisfaction garantie',c2:'Assistance immédiate 24/7',c3:'Offres à durée limitée',f1:'Politique de confidentialité',f2:'Conditions générales',f3:'Contactez-nous',v:'VOIR LA VIDÉO'},
 pt:{t:'<i class="w">25</i> <i class="o">dólares,</i> <i class="o">5</i> <i class="w">vendas</i>',s:'e um milhão de chances de ganhar.',b1:'Cadastre-se hoje mesmo no Deek',b2:'Ver detalhes e condições',c1:'Garantia de satisfação',c2:'Suporte imediato 24/7',c3:'Ofertas por tempo limitado',f1:'Política de privacidade',f2:'Termos e condições',f3:'Fale conosco',v:'VER VÍDEO'},
 it:{t:'<i class="w">25</i> <i class="o">dollari,</i> <i class="o">5</i> <i class="w">vendite</i>',s:'e un milione di possibilità di vincere.',b1:'Registrati oggi stesso su Deek',b2:'Vedi dettagli e condizioni',c1:'Soddisfazione garantita',c2:'Supporto immediato 24/7',c3:'Offerte a tempo limitato',f1:'Informativa sulla privacy',f2:'Termini e condizioni',f3:'Contattaci',v:'GUARDA IL VIDEO'}};
-var SP={ar:'شركاؤنا',es:'NUESTROS ALIADOS',en:'OUR PARTNERS',ru:'НАШИ ПАРТНЁРЫ',fr:'NOS PARTENAIRES',pt:'NOSSOS PARCEIROS',it:'I NOSTRI PARTNER'};
+var SP={es:'NUESTROS ALIADOS',en:'OUR PARTNERS',ru:'НАШИ ПАРТНЁРЫ',fr:'NOS PARTENAIRES',pt:'NOSSOS PARCEIROS',it:'I NOSTRI PARTNER'};
 var NF=['Ramadan Karim','Lobster','Great Vibes','Kaushan Script','Playball','Yellowtail','Satisfy','Allura','Cinzel Decorative','Monoton','Pirata One','Pacifico'];
 function cargaNF(n){if(n=='Ramadan Karim'||$('n_'+n))return;var l=document.createElement('link');l.id='n_'+n;l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+n.replace(/ /g,'+')+(n=='Cinzel Decorative'?':wght@700':'')+'&display=swap';l.onload=function(){setTimeout(nombre,60)};document.head.appendChild(l)}
-var LN=[['ar','العربية'],['es','Español'],['en','English'],['ru','Русский'],['fr','Français'],['pt','Português'],['it','Italiano']];
+var LN=[['es','Español'],['en','English'],['ru','Русский'],['fr','Français'],['pt','Português'],['it','Italiano']];
 var FO=['Cairo','Merguda Serif','Ramadan Karim','Rubik','El Messiri','Lalezar','Changa','Baloo Bhaijaan 2','Reem Kufi','Tajawal'];
 var FW={'Rubik':'400;700;800','El Messiri':'400;700','Lalezar':'400','Changa':'400;700;800','Baloo Bhaijaan 2':'400;700;800','Reem Kufi':'400;700','Tajawal':'400;700;800'};
 /* nombre, fondo, brillo derecha, brillo izquierda, brillo suave arriba */
@@ -320,7 +332,7 @@ function save(){if(VIS||!LO||!PAGE)return;clearTimeout(save.t);save.t=setTimeout
 function patchCfg(){return tok().then(function(t){return api('/rest/v1/pages?user_id=eq.'+encodeURIComponent(SES.uid),{m:'PATCH',tok:t,b:{config:limpiar(S)},h:{Prefer:'return=minimal'}})})}
 function guardaDB(){patchCfg().catch(function(){toast('No se pudo guardar. Revisa tu internet.')})}
 function ytId(u){var m=(u||'').match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/);return m?m[1]:''}
-var VD={ar:'فيديو',es:'VIDEO',en:'VIDEO',ru:'ВИДЕО',fr:'VIDÉO',pt:'VÍDEO',it:'VIDEO'};
+var VD={es:'VIDEO',en:'VIDEO',ru:'ВИДЕО',fr:'VIDÉO',pt:'VÍDEO',it:'VIDEO'};
 function lbl(){$('vph').querySelector('span').textContent=(ytId(S.yt)||!LO)?(VD[S.lang]||'VIDEO'):'Pon aquí el link de tu video de YouTube'}
 var vid='';
 function thumb(id){var m='https://i.ytimg.com/vi/'+id+'/maxresdefault.jpg',q='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',im=new Image();
@@ -365,9 +377,9 @@ function ajustar(){var fr=$('frame').getBoundingClientRect().width;if(!fr)return
  $('spt').style.fontSize=BASE.tr*.82*st+'px';nombre()}
 
 /* ===== APLICAR TODO ===== */
-function apply(){var L=D[S.lang]||D.ar,de=document.documentElement;de.lang=S.lang;de.dir=S.lang=='ar'?'rtl':'ltr';
+function apply(){var L=D[S.lang]||D.es,de=document.documentElement;de.lang=S.lang;de.dir='ltr';
  $('h1').innerHTML=L.t;$('sub').textContent=L.s;$('b1t').textContent=L.b1;$('b2t').textContent=L.b2;
- ['c1','c2','c3','f1','f2','f3'].forEach(function(k){$(k).textContent=L[k]});$('spt').textContent=SP[S.lang]||SP.ar;video();lbl();
+ ['c1','c2','c3','f1','f2','f3'].forEach(function(k){$(k).textContent=L[k]});$('spt').textContent=SP[S.lang]||SP.es;video();lbl();
  var wa=S.wa.replace(/\D/g,'');$('fc').href=wa?'https://wa.me/'+wa:'#contacto';$('fc').target=wa?'_blank':'';$('fc').rel='noopener';
  var lk=url(S.link);$('b1').href=lk||'#';$('b1').target=lk?'_blank':'';$('b1').rel='noopener';
  
@@ -470,7 +482,7 @@ function cuentaUI(){var p=$('pn-c');if(!p)return;var h='';
   if(CM=='reg')h='<p class="ct">Crea tu cuenta gratis</p><label>Tu nombre</label><input type="text" id="cn" maxlength="60" autocomplete="name"><label>Correo</label><input type="email" id="ce" autocomplete="email" autocapitalize="off"><label>Contraseña (mínimo 8)</label>'+PW('new-password')+'<div class="msg" id="cm"></div><button class="cp go" data-a="reg">Crear mi cuenta</button><button class="lk" data-a="m:login">Ya tengo cuenta · Iniciar sesión</button>';
   else if(CM=='login')h='<p class="ct">Iniciar sesión con correo</p><label>Correo</label><input type="email" id="ce" autocomplete="email" autocapitalize="off"><label>Contraseña</label>'+PW('current-password')+'<div class="msg" id="cm"></div><button class="cp go" data-a="login">Entrar</button><button class="lk" data-a="m:olvide">Olvidé mi contraseña</button><button class="lk" data-a="m:reg">Crear cuenta nueva</button>';
   else if(CM=='olvide')h='<p class="ct">Olvidé mi contraseña</p><p class="cs">Escribe tu correo y te enviamos un enlace para crear una contraseña nueva.</p><label>Correo</label><input type="email" id="ce" autocomplete="email" autocapitalize="off"><div class="msg" id="cm"></div><button class="cp go" data-a="olvide">Enviarme el enlace</button><button class="lk" data-a="m:login">Volver</button>';
-  else if(CM=='enviado')h='<p class="ct">Revisa tu correo ✉️</p><p class="cs">'+esc(CMSG)+'</p><button class="sec" data-a="m:login">Iniciar sesión</button>';
+  else if(CM=='enviado')h='<p class="ct">Revisa tu correo ✉️</p><p class="cs">'+esc(CMSG)+'</p><div class="spb">📬 ¿No lo ves? Busca en la carpeta <b class="sp">Spam</b> (correo no deseado) y márcalo como «No es spam».</div><button class="sec" data-a="m:login">Iniciar sesión</button>';
   else h='<p class="ct">Crea tu página gratis</p><p class="cs">Regístrate con tu correo y consigue tu propio link.</p><button class="cp" data-a="m:reg">Registrarme</button><button class="sec" data-a="m:login">Iniciar sesión con correo</button>'}
  else if(VIS)h='<p class="ct">Sesión iniciada</p><p class="cs">'+esc(SES.email||'')+'</p><button class="cp" data-a="mia">Ir a mi página</button><button class="sec" data-a="salir">Cerrar sesión</button>';
  else if(!PAGE)h='<p class="ct">Elige el nombre de tu link</p><p class="cs">Será tu dirección personal. Solo letras minúsculas, números, guion (-) y guion bajo (_). De 3 a 30 caracteres.</p><label>Nombre del link</label><input type="text" id="cu" maxlength="30" autocapitalize="off" autocomplete="off" placeholder="juan"><small id="cv"></small><div class="msg" id="cm"></div><button class="cp go" data-a="user">Crear mi página</button><button class="lk" data-a="salir">Cerrar sesión</button>';
@@ -484,7 +496,7 @@ function doReg(b){var n=$('cn').value.trim(),em=$('ce').value.trim(),pw=$('cp1')
  msg('');ocupa(b,true);
  api('/auth/v1/signup'+redir(),{m:'POST',b:{email:em,password:pw,data:{full_name:n.slice(0,60)}}}).then(function(j){
   if(j&&j.access_token){sesDesde(j);return entrar()}
-  CMSG='Te enviamos un correo a '+em+'. Ábrelo y toca el botón para confirmar. Si no lo ves, revisa la carpeta Spam. Si ya tenías cuenta con ese correo, inicia sesión.';CM='enviado';cuentaUI()
+  CMSG='Te enviamos un correo a '+em+'. Ábrelo y toca el botón para confirmar. Si ya tenías cuenta con ese correo, inicia sesión.';CM='enviado';cuentaUI()
  }).catch(function(e){msg(errTxt(e));ocupa(b,false)})}
 function doLogin(b){var em=$('ce').value.trim(),pw=$('cp1').value;
  if(!EM.test(em))return msg('Escribe un correo válido.');if(!pw)return msg('Escribe tu contraseña.');
@@ -492,7 +504,7 @@ function doLogin(b){var em=$('ce').value.trim(),pw=$('cp1').value;
  api('/auth/v1/token?grant_type=password',{m:'POST',b:{email:em,password:pw}}).then(function(j){sesDesde(j);return entrar()}).then(function(){if(LO)toast('¡Bienvenido!')}).catch(function(e){msg(errTxt(e));ocupa(b,false)})}
 function doOlvide(b){var em=$('ce').value.trim();if(!EM.test(em))return msg('Escribe un correo válido.');
  msg('');ocupa(b,true);
- api('/auth/v1/recover'+redir(),{m:'POST',b:{email:em}}).then(function(){CMSG='Si ese correo tiene cuenta, te enviamos un enlace para crear una contraseña nueva. Revisa también Spam.';CM='enviado';cuentaUI()}).catch(function(e){msg(errTxt(e));ocupa(b,false)})}
+ api('/auth/v1/recover'+redir(),{m:'POST',b:{email:em}}).then(function(){CMSG='Si ese correo tiene cuenta, te enviamos un enlace para crear una contraseña nueva.';CM='enviado';cuentaUI()}).catch(function(e){msg(errTxt(e));ocupa(b,false)})}
 function doNueva(b){var pw=$('cp1').value;if(pw.length<8)return msg('La contraseña debe tener al menos 8 caracteres.');
  msg('');ocupa(b,true);
  tok().then(function(t){return api('/auth/v1/user',{m:'PUT',tok:t,b:{password:pw}})}).then(function(){REC=false;toast('Contraseña cambiada');return entrar()}).catch(function(e){msg(errTxt(e));ocupa(b,false)})}
@@ -570,6 +582,64 @@ function csvc(v){v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return
 function pcsv(){var rows=[['Nombre','Correo','WhatsApp','Usuario','Link','Plan','Registro','Visitas','Toques WhatsApp','Toques boton naranja']].concat(pfil().map(function(x){return[x.n,x.e,x.w,x.u,x.u?location.origin+location.pathname+'?u='+x.u:'',x.pl,x.f?x.f.slice(0,10):'',x.v,x.wa,x.c]}));
  var t='\ufeff'+rows.map(function(r){return r.map(csvc).join(',')}).join('\r\n'),b=new Blob([t],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
  a.href=URL.createObjectURL(b);a.download='deek-registrados.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},3000);toast('Lista descargada ('+(rows.length-1)+')')}
+
+/* ===== TÉRMINOS Y PRIVACIDAD ===== */
+var LEG={
+es:{priv:['Política de privacidad',`<small>Última actualización: 4 de diciembre de 2026</small>
+<h4>1. Qué es Deek</h4><p>Deek es una plataforma que te permite crear una página personal con un link propio. Para cualquier consulta sobre tus datos, usa el botón «Contáctanos» de esta página.</p>
+<h4>2. Qué datos recopilamos</h4><ul><li><b>Datos de tu cuenta:</b> tu nombre, tu correo electrónico y tu contraseña. La contraseña se guarda cifrada: nadie, ni nosotros, puede verla.</li><li><b>Datos de tu página:</b> lo que tú decides poner, como tu nombre, tu foto, tu número de WhatsApp, tus links, tu video y tu estilo.</li><li><b>Estadísticas:</b> contamos las visitas y los toques en los botones de tu página. Solo guardamos números por día. Para no contar dos veces a la misma persona usamos un código mezclado, creado a partir de su conexión y su navegador, que no permite saber quién es y se borra a los pocos días.</li><li><b>En tu aparato:</b> guardamos tu sesión y tus preferencias (por ejemplo, el idioma) para que la página funcione.</li></ul>
+<h4>3. Para qué los usamos</h4><p>Para crear y mostrar tu página, dejarte iniciar sesión y recuperar tu contraseña, enviarte los correos del servicio (como la confirmación del correo), mostrarte tus estadísticas y comunicarnos contigo sobre Deek, sus novedades y ofertas. Puedes pedir en cualquier momento que no te escribamos más.</p>
+<h4>4. Qué es público</h4><p>Tu nombre, tu foto, tu WhatsApp, tus links y tu video son visibles para cualquiera que tenga el link de tu página. Tu correo y tu contraseña nunca se muestran. Pon solo lo que quieras hacer público.</p>
+<h4>5. Con quién los compartimos</h4><p>No vendemos tus datos. Los guardamos en servicios de terceros necesarios para que Deek funcione: Supabase (cuentas, base de datos y fotos), GitHub (alojamiento de la página) y Google/Gmail (envío de correos). Estos servicios pueden tener servidores en otros países.</p>
+<h4>6. Cuánto tiempo los guardamos</h4><p>Mientras tu cuenta exista. Si pides borrarla, eliminamos tus datos en un plazo razonable.</p>
+<h4>7. Tus derechos</h4><p>Puedes pedir ver, corregir o borrar tus datos, o darte de baja de nuestros mensajes, usando «Contáctanos».</p>
+<h4>8. Menores de edad</h4><p>Deek no está dirigido a menores de 18 años.</p>
+<h4>9. Seguridad</h4><p>Usamos medidas razonables para proteger tus datos, pero ningún sistema es 100% seguro.</p>
+<h4>10. Cambios</h4><p>Podemos actualizar esta política. La fecha de arriba indica la última versión.</p>`],
+term:['Términos y condiciones',`<small>Última actualización: 4 de diciembre de 2026</small>
+<h4>1. Aceptación</h4><p>Al crear una cuenta o usar Deek aceptas estos términos y la Política de privacidad.</p>
+<h4>2. Qué ofrece Deek</h4><p>Deek te permite crear una página personal con un link propio, con tu nombre, tu foto, botones y video. El plan básico es gratuito. Podemos ofrecer funciones premium de pago (por ejemplo, más textos, botones y logos); su precio y condiciones se informarán antes de que pagues.</p>
+<h4>3. Tu cuenta</h4><p>Debes ser mayor de 18 años y dar datos verdaderos. Guarda tu contraseña en secreto: eres responsable de lo que ocurra en tu cuenta.</p>
+<h4>4. Tu contenido</h4><p>Eres responsable de todo lo que publiques en tu página (textos, fotos, links, WhatsApp, video) y debes tener derecho a usarlo. No está permitido publicar contenido ilegal, engañoso o fraudulento, estafas, suplantación de otras personas, contenido que viole derechos de terceros, contenido violento, de odio o sexual explícito, spam ni programas dañinos.</p>
+<h4>5. Promociones y resultados</h4><p>Los ejemplos, cifras y promociones que se muestran son informativos. Deek no garantiza ganancias, ventas, premios ni resultados de ningún tipo.</p>
+<h4>6. Links de terceros</h4><p>Las páginas pueden llevar a sitios de terceros (como WhatsApp o YouTube). No los controlamos ni somos responsables de ellos.</p>
+<h4>7. Suspensión</h4><p>Podemos suspender o eliminar páginas o cuentas que incumplan estos términos o que pongan en riesgo la seguridad del servicio, con o sin aviso. Tú puedes pedir que eliminemos tu cuenta cuando quieras.</p>
+<h4>8. Disponibilidad</h4><p>Ofrecemos el servicio «tal como está». Puede tener interrupciones, errores o cambios. En la medida que lo permita la ley, no somos responsables de pérdidas indirectas por el uso del servicio.</p>
+<h4>9. Propiedad</h4><p>Deek, su diseño, su marca y sus logos pertenecen a sus titulares. Tú conservas los derechos de tu contenido y nos das permiso para mostrarlo en tu página y para crear la vista previa de tu link.</p>
+<h4>10. Cambios</h4><p>Podemos modificar estos términos y el servicio. Si sigues usando Deek, aceptas la versión nueva.</p>
+<h4>11. Ley aplicable</h4><p>Estos términos se rigen por las leyes de Bolivia.</p>
+<h4>12. Contacto</h4><p>Escríbenos con el botón «Contáctanos» de esta página.</p>`]},
+en:{priv:['Privacy policy',`<small>Last updated: December 4, 2026</small>
+<h4>1. What Deek is</h4><p>Deek is a platform that lets you create a personal page with your own link. For any question about your data, use the "Contact us" button on this page.</p>
+<h4>2. What data we collect</h4><ul><li><b>Account data:</b> your name, email and password. The password is stored encrypted: nobody, including us, can see it.</li><li><b>Page data:</b> whatever you choose to add, such as your name, photo, WhatsApp number, links, video and style.</li><li><b>Statistics:</b> we count visits and taps on your page buttons. We only store daily numbers. To avoid counting the same person twice we use a mixed code created from their connection and browser, which does not reveal who they are and is deleted after a few days.</li><li><b>On your device:</b> we store your session and preferences (such as language) so the page works.</li></ul>
+<h4>3. How we use it</h4><p>To create and show your page, let you sign in and recover your password, send you service emails (such as email confirmation), show you your statistics, and contact you about Deek, news and offers. You can ask us at any time to stop writing to you.</p>
+<h4>4. What is public</h4><p>Your name, photo, WhatsApp, links and video are visible to anyone who has your page link. Your email and password are never shown. Only add what you want to make public.</p>
+<h4>5. Who we share it with</h4><p>We do not sell your data. We store it with third-party services needed for Deek to work: Supabase (accounts, database and photos), GitHub (page hosting) and Google/Gmail (email delivery). These services may have servers in other countries.</p>
+<h4>6. How long we keep it</h4><p>While your account exists. If you ask us to delete it, we will remove your data within a reasonable time.</p>
+<h4>7. Your rights</h4><p>You can ask to see, correct or delete your data, or to unsubscribe from our messages, using "Contact us".</p>
+<h4>8. Minors</h4><p>Deek is not intended for people under 18.</p>
+<h4>9. Security</h4><p>We use reasonable measures to protect your data, but no system is 100% secure.</p>
+<h4>10. Changes</h4><p>We may update this policy. The date above shows the latest version.</p>`],
+term:['Terms and conditions',`<small>Last updated: December 4, 2026</small>
+<h4>1. Acceptance</h4><p>By creating an account or using Deek you accept these terms and the Privacy policy.</p>
+<h4>2. What Deek offers</h4><p>Deek lets you create a personal page with your own link, with your name, photo, buttons and video. The basic plan is free. We may offer paid premium features (for example, more texts, buttons and logos); their price and conditions will be shown before you pay.</p>
+<h4>3. Your account</h4><p>You must be over 18 and provide true information. Keep your password secret: you are responsible for what happens in your account.</p>
+<h4>4. Your content</h4><p>You are responsible for everything you publish on your page (texts, photos, links, WhatsApp, video) and you must have the right to use it. It is not allowed to publish illegal, misleading or fraudulent content, scams, impersonation, content that violates the rights of others, violent, hateful or sexually explicit content, spam or harmful software.</p>
+<h4>5. Promotions and results</h4><p>The examples, figures and promotions shown are informational. Deek does not guarantee earnings, sales, prizes or results of any kind.</p>
+<h4>6. Third-party links</h4><p>Pages may link to third-party sites (such as WhatsApp or YouTube). We do not control them and are not responsible for them.</p>
+<h4>7. Suspension</h4><p>We may suspend or delete pages or accounts that break these terms or put the security of the service at risk, with or without notice. You can ask us to delete your account at any time.</p>
+<h4>8. Availability</h4><p>We provide the service "as is". It may have interruptions, errors or changes. To the extent allowed by law, we are not liable for indirect losses from using the service.</p>
+<h4>9. Ownership</h4><p>Deek, its design, brand and logos belong to their owners. You keep the rights to your content and give us permission to show it on your page and to create your link preview.</p>
+<h4>10. Changes</h4><p>We may change these terms and the service. If you keep using Deek, you accept the new version.</p>
+<h4>11. Governing law</h4><p>These terms are governed by the laws of Bolivia.</p>
+<h4>12. Contact</h4><p>Write to us using the "Contact us" button on this page.</p>`]}};
+function abreLeg(k){var L=LEG[S.lang=='es'?'es':'en'][k];$('legt').textContent=L[0];$('legc').innerHTML=L[1];$('legc').scrollTop=0;$('leg').classList.add('on')}
+function cierraLeg(){$('leg').classList.remove('on')}
+$('f1').addEventListener('click',function(e){e.preventDefault();abreLeg('priv')});
+$('f2').addEventListener('click',function(e){e.preventDefault();abreLeg('term')});
+$('legx').onclick=cierraLeg;
+$('leg').addEventListener('click',function(e){if(e.target===$('leg'))cierraLeg()});
+document.addEventListener('keydown',function(e){if(e.key=='Escape')cierraLeg()});
 function init(){hashSes();setTimeout(listo,6000);
  if(PU){document.body.classList.add('wait');cargaVisitante(PU);return}
  if(REC&&SES){modo();apply();abrir('c');listo();return}
