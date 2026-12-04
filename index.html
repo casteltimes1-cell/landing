@@ -491,7 +491,7 @@ function cuentaUI(){var p=$('pn-c');if(!p)return;var h='';
  else if(VIS)h='<p class="ct">Sesión iniciada</p><p class="cs">'+esc(SES.email||'')+'</p><button class="cp" data-a="mia">Ir a mi página</button><button class="sec" data-a="salir">Cerrar sesión</button>';
  else if(!PAGE)h='<p class="ct">Elige el nombre de tu link</p><p class="cs">Será tu dirección personal. Solo letras minúsculas, números, guion (-) y guion bajo (_). De 3 a 30 caracteres.</p><label>Nombre del link</label><input type="text" id="cu" maxlength="30" autocapitalize="off" autocomplete="off" placeholder="juan"><small id="cv"></small><div class="msg" id="cm"></div><button class="cp go" data-a="user">Crear mi página</button><button class="lk" data-a="salir">Cerrar sesión</button>';
  else if(CM=='panel'&&ADM)h=panelHTML();
- else h='<p class="ct">¡Tu página está lista!</p><label>Tu link</label><div class="lkb">'+esc(linkU())+'</div>'+(CARD_OK?'<small>Al pegar este link en WhatsApp aparece tu tarjeta con tu foto y tu nombre.</small>':'<small>Tu tarjeta de WhatsApp se está preparando (unos 5 a 15 minutos). Mientras tanto este link funciona igual.</small>')+'<button class="cp" data-a="copiar">🔗 Copiar mi link</button><button class="sec" data-a="ver">Ver mi página</button><label>Mis estadísticas</label><div class="st"><div><b id="e1">–</b><span>Visitas</span></div><div><b id="e2">–</b><span>WhatsApp</span></div><div><b id="e3">–</b><span>Botón naranja</span></div></div><small id="e4">Cuenta personas distintas por día, no tus propias visitas.</small>'+(ADM?'<button class="sec" data-a="m:panel">👑 Panel de dueño</button>':'')+'<small>Cuenta: '+esc(SES.email||'')+' · Plan gratis</small><button class="lk" data-a="salir">Cerrar sesión</button>';
+ else h='<p class="ct">¡Tu página está lista!</p><label>Tu link</label><div class="lkb">'+esc(linkU())+'</div>'+(CARD_OK?'<small>Al pegar este link en WhatsApp aparece tu tarjeta con tu foto y tu nombre. Si WhatsApp muestra una tarjeta vieja, pega el link con <b>?v=2</b> al final (y ?v=3, ?v=4… en los siguientes cambios).</small>':'<small>Tu tarjeta de WhatsApp se está preparando (unos 5 a 15 minutos). Mientras tanto este link funciona igual.</small>')+'<button class="cp" data-a="copiar">🔗 Copiar mi link</button><button class="sec" data-a="ver">Ver mi página</button><button class="sec" data-a="tarjeta">🔄 Actualizar mi tarjeta</button><label>Mis estadísticas</label><div class="st"><div><b id="e1">–</b><span>Visitas</span></div><div><b id="e2">–</b><span>WhatsApp</span></div><div><b id="e3">–</b><span>Botón naranja</span></div></div><small id="e4">Cuenta personas distintas por día, no tus propias visitas.</small>'+(ADM?'<button class="sec" data-a="m:panel">👑 Panel de dueño</button>':'')+'<small>Cuenta: '+esc(SES.email||'')+' · Plan gratis</small><button class="lk" data-a="salir">Cerrar sesión</button>';
  p.innerHTML=h;if($('pq'))$('pq').value=PQ;
  if(SES&&!VIS&&PAGE&&!REC){if(CM=='panel'&&ADM)cargaPanel();else{cargaStats();cardCheck()}}}
 var EM=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -521,7 +521,7 @@ function doSalir(){var t=SES&&SES.at;(t?api('/auth/v1/logout',{m:'POST',tok:t}).
 $('pn-c').addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b||b.disabled)return;var a=b.dataset.a;
  if(a=='ojo'){var ip=b.parentNode.querySelector('input'),sh=ip.type=='password';ip.type=sh?'text':'password';b.classList.toggle('on',sh);b.setAttribute('aria-label',sh?'Ocultar contraseña':'Mostrar contraseña');return}
  if(a.slice(0,2)=='m:'){CM=a.slice(2);cuentaUI();return}
- var f={reg:doReg,login:doLogin,olvide:doOlvide,nueva:doNueva,user:doUser,salir:doSalir,copiar:copiar,pcsv:pcsv,pcorreos:function(){var m=pfil().map(function(x){return x.e}).filter(Boolean);copiaTxt(m.join(', '),'Correos copiados ('+m.length+')')},mia:function(){location.href=location.pathname},ver:function(){window.open(linkU(),'_blank')}}[a];if(f)f(b)});
+ var f={reg:doReg,login:doLogin,olvide:doOlvide,nueva:doNueva,user:doUser,salir:doSalir,copiar:copiar,pcsv:pcsv,tarjeta:function(){if(GEN){toast('Tu tarjeta ya se está preparando…');return}toast('Preparando tu tarjeta…');S.ogs='';generaTarjeta('',true)},pcorreos:function(){var m=pfil().map(function(x){return x.e}).filter(Boolean);copiaTxt(m.join(', '),'Correos copiados ('+m.length+')')},mia:function(){location.href=location.pathname},ver:function(){window.open(linkU(),'_blank')}}[a];if(f)f(b)});
 $('pn-c').addEventListener('keydown',function(e){if(e.key=='Enter'&&e.target.tagName=='INPUT'){var g=$('pn-c').querySelector('.go');if(g)g.click()}});
 $('pn-c').addEventListener('input',function(e){if(e.target.id=='pq'){PQ=e.target.value;listaPanel()}
  if(e.target.id=='cu'){var v=e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g,'');if(v!=e.target.value)e.target.value=v;$('cv').textContent=v?(location.origin+location.pathname+'?u='+v):''}});
@@ -681,12 +681,17 @@ function armaTarjeta(srcFoto,cors){
    g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=7*u;g.shadowOffsetY=2*u;
    g.fillText(t,nm.x+nm.w/2,nm.y+nm.h/2+(asc-des)/2);g.shadowBlur=0;g.shadowOffsetY=0}
   return new Promise(function(ok,no){var qs=[.84,.76,.68,.6,.52],i=0;(function t(){c.toBlob(function(b){if(!b)return no(new Error('blob'));if(b.size<=290*1024||i>=qs.length-1)ok(b);else{i++;t()}},'image/jpeg',qs[i])})()})})}
-function generaTarjeta(srcLocal){if(GEN||!LO||!PAGE||!SES)return;GEN=true;var sig=sigT(),old=S.og;
- armaTarjeta(srcLocal||(S.foto?furl(S.foto):FOTO_DEF),!srcLocal&&!!S.foto)
+function bajaFoto(){return tok().then(function(t){return fetch(SB+'/storage/v1/object/fotos/'+S.foto,{headers:{apikey:KEY,Authorization:'Bearer '+t}})})
+ .then(function(r){if(!r.ok)throw new Error('foto '+r.status);return r.blob()}).then(function(b){return URL.createObjectURL(b)})}
+var TERR=false;
+function generaTarjeta(srcLocal,avisa){if(GEN||!LO||!PAGE||!SES)return;GEN=true;var sig=sigT(),old=S.og,tmp='';
+ (srcLocal?Promise.resolve(srcLocal):(S.foto?bajaFoto().then(function(u){tmp=u;return u},function(){return furl(S.foto)}):Promise.resolve(FOTO_DEF)))
+ .then(function(src){return armaTarjeta(src,/^https?:/.test(src))})
  .then(function(blob){return tok().then(function(t){var path=SES.uid+'/'+(Date.now()+1)+'.jpg';
-  return fetch(SB+'/storage/v1/object/fotos/'+path,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'image/jpeg','cache-control':'max-age=31536000'},body:blob}).then(function(r){if(!r.ok)throw new Error('up');return path})})})
- .then(function(path){S.og=path;S.ogs=sig;return patchCfg().then(function(){borraFoto(old)},function(e){S.og=old;throw e})})
- .catch(function(){}).then(function(){GEN=false;if(srcLocal)try{URL.revokeObjectURL(srcLocal)}catch(e){}})}
+  return fetch(SB+'/storage/v1/object/fotos/'+path,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'image/jpeg','cache-control':'max-age=31536000'},body:blob}).then(function(r){if(!r.ok)throw new Error('subida '+r.status);return path})})})
+ .then(function(path){S.og=path;S.ogs=sig;return patchCfg().then(function(){borraFoto(old);if(avisa)toast('¡Tarjeta lista! En unos minutos el robot la publica.')},function(e){S.og=old;throw e})})
+ .catch(function(e){if(avisa||!TERR){TERR=true;toast('No se pudo preparar tu tarjeta ('+String(e&&e.message||'error').slice(0,40)+').')}})
+ .then(function(){GEN=false;[srcLocal,tmp].forEach(function(u){if(u&&u.indexOf('blob:')==0)try{URL.revokeObjectURL(u)}catch(e){}})})}
 function revisaTarjeta(){if(LO&&PAGE&&!GEN&&(!S.og||S.ogs!==sigT()))generaTarjeta()}
 function init(){hashSes();setTimeout(listo,6000);
  if(PU){document.body.classList.add('wait');cargaVisitante(PU);return}
