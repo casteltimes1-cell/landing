@@ -1,0 +1,124 @@
+name: Tarjetas de WhatsApp
+
+# Cada 10 minutos crea (o actualiza) una página corta por persona,
+# con la tarjeta que sale al pegar su link en WhatsApp.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tarjetas
+  cancel-in-progress: false
+
+jobs:
+  tarjetas:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Crear las tarjetas
+        env:
+          SB_URL: https://sslctjjthrwtyxskdvwe.supabase.co
+          SB_KEY: sb_publishable_VQ8Xcu7hHf9mqMrnIkU2Xg_dIAg1au3
+          SITE: https://casteltimes1-cell.github.io/landing
+        run: |
+          python3 - <<'PY'
+          import json, os, re, shutil, html, urllib.request
+
+          SB = os.environ['SB_URL'].rstrip('/')
+          KEY = os.environ['SB_KEY']
+          SITE = os.environ['SITE'].rstrip('/')
+          USER = re.compile(r'^[a-z0-9][a-z0-9_-]{2,29}$')
+          FOTO = re.compile(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/\d{10,14}\.jpg$')
+          DESC = '25 dólares, 5 ventas y un millón de posibilidades de ganar.'
+
+          def pedir(offset):
+              url = f"{SB}/rest/v1/pages?select=username,config&order=username&limit=1000&offset={offset}"
+              req = urllib.request.Request(url, headers={'apikey': KEY})
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  return json.load(r)
+
+          paginas, off = [], 0
+          while True:
+              lote = pedir(off)
+              paginas += lote
+              if len(lote) < 1000 or off >= 100000:
+                  break
+              off += 1000
+
+          e = lambda s: html.escape(str(s), quote=True)
+          os.makedirs('u', exist_ok=True)
+          vivos, cambios = set(), 0
+
+          for p in paginas:
+              u = p.get('username') or ''
+              if not USER.match(u):
+                  continue
+              vivos.add(u)
+              cfg = p.get('config') if isinstance(p.get('config'), dict) else {}
+              nombre = str(cfg.get('name') or '').strip()[:28]
+              if not nombre or nombre == 'Tu Nombre':
+                  nombre = u
+              og = cfg.get('og') if isinstance(cfg.get('og'), str) else ''
+              img = f"{SB}/storage/v1/object/public/fotos/{og}" if FOTO.match(og) else f"{SITE}/og.jpg"
+              titulo = f"{nombre} te invita a Deek"
+              destino = f"../../?u={u}"
+              pagina = f"""<!doctype html>
+          <html lang="es"><head><meta charset="utf-8">
+          <meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>{e(nombre)} | LandingDeek</title>
+          <meta name="description" content="{e(DESC)}">
+          <link rel="canonical" href="{e(SITE)}/u/{u}/">
+          <meta property="og:type" content="website">
+          <meta property="og:site_name" content="LandingDeek">
+          <meta property="og:title" content="{e(titulo)}">
+          <meta property="og:description" content="{e(DESC)}">
+          <meta property="og:url" content="{e(SITE)}/u/{u}/">
+          <meta property="og:image" content="{e(img)}">
+          <meta property="og:image:type" content="image/jpeg">
+          <meta property="og:image:width" content="1200">
+          <meta property="og:image:height" content="630">
+          <meta name="twitter:card" content="summary_large_image">
+          <meta name="twitter:title" content="{e(titulo)}">
+          <meta name="twitter:description" content="{e(DESC)}">
+          <meta name="twitter:image" content="{e(img)}">
+          <meta http-equiv="refresh" content="0;url={destino}">
+          <script>location.replace("{destino}"+location.hash)</script>
+          </head><body style="background:#150f33;color:#fff;font-family:system-ui,sans-serif;padding:24px">
+          <p><a href="{destino}" style="color:#00cefc">Abrir la página de {e(nombre)}</a></p>
+          </body></html>
+          """
+              carpeta = os.path.join('u', u)
+              os.makedirs(carpeta, exist_ok=True)
+              ruta = os.path.join(carpeta, 'index.html')
+              previo = open(ruta, encoding='utf-8').read() if os.path.exists(ruta) else None
+              if previo != pagina:
+                  open(ruta, 'w', encoding='utf-8').write(pagina)
+                  cambios += 1
+
+          for d in os.listdir('u'):
+              ruta = os.path.join('u', d)
+              if os.path.isdir(ruta) and d not in vivos:
+                  shutil.rmtree(ruta)
+                  cambios += 1
+
+          print(f"Páginas: {len(vivos)} · Cambios: {cambios}")
+          PY
+
+      - name: Guardar los cambios
+        run: |
+          git config user.name "tarjetas-bot"
+          git config user.email "tarjetas-bot@users.noreply.github.com"
+          git add -A
+          if git diff --staged --quiet; then
+            echo "Sin cambios"
+          else
+            git commit -m "Actualizar tarjetas [skip ci]"
+            git pull --rebase -q || true
+            git push
+          fi
