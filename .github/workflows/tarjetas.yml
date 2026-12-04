@@ -66,6 +66,7 @@ jobs:
                   nombre = u
               og = cfg.get('og') if isinstance(cfg.get('og'), str) else ''
               img = f"{SB}/storage/v1/object/public/fotos/{og}" if FOTO.match(og) else f"{SITE}/og.jpg"
+              dims = "" if FOTO.match(og) else '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">'
               titulo = f"{nombre} te invita a Deek"
               destino = f"../../?u={u}"
               pagina = f"""<!doctype html>
@@ -81,8 +82,7 @@ jobs:
           <meta property="og:url" content="{e(SITE)}/u/{u}/">
           <meta property="og:image" content="{e(img)}">
           <meta property="og:image:type" content="image/jpeg">
-          <meta property="og:image:width" content="1200">
-          <meta property="og:image:height" content="630">
+          {dims}
           <meta name="twitter:card" content="summary_large_image">
           <meta name="twitter:title" content="{e(titulo)}">
           <meta name="twitter:description" content="{e(DESC)}">
