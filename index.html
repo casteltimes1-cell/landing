@@ -312,6 +312,7 @@ function limpiar(c){var o={};if(!c||typeof c!='object')return o;
  if(typeof c.foto=='string'&&FRE.test(c.foto))o.foto=c.foto;
  if(typeof c.og=='string'&&FRE.test(c.og))o.og=c.og;
  if(typeof c.ogs=='string'&&/^[a-z0-9]{1,12}$/.test(c.ogs))o.ogs=c.ogs;
+ if(Array.isArray(c.ogh))o.ogh=c.ogh.filter(function(x){return typeof x=='string'&&FRE.test(x)}).slice(-3);
  function num(v,a,b){v=+v;return isFinite(v)?Math.round(Math.min(b,Math.max(a,v))):undefined}
  function put(k,v){if(v!==undefined)o[k]=v}
  if(typeof c.name=='string')o.name=c.name.slice(0,28);
@@ -684,12 +685,12 @@ function armaTarjeta(srcFoto,cors){
 function bajaFoto(){return tok().then(function(t){return fetch(SB+'/storage/v1/object/fotos/'+S.foto,{headers:{apikey:KEY,Authorization:'Bearer '+t}})})
  .then(function(r){if(!r.ok)throw new Error('foto '+r.status);return r.blob()}).then(function(b){return URL.createObjectURL(b)})}
 var TERR=false;
-function generaTarjeta(srcLocal,avisa){if(GEN||!LO||!PAGE||!SES)return;GEN=true;var sig=sigT(),old=S.og,tmp='';
+function generaTarjeta(srcLocal,avisa){if(GEN||!LO||!PAGE||!SES)return;GEN=true;var sig=sigT(),old=S.og,oldh=(S.ogh||[]).slice(),tmp='',borrar=[];
  (srcLocal?Promise.resolve(srcLocal):(S.foto?bajaFoto().then(function(u){tmp=u;return u},function(){return furl(S.foto)}):Promise.resolve(FOTO_DEF)))
  .then(function(src){return armaTarjeta(src,/^https?:/.test(src))})
  .then(function(blob){return tok().then(function(t){var path=SES.uid+'/'+(Date.now()+1)+'.jpg';
   return fetch(SB+'/storage/v1/object/fotos/'+path,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'image/jpeg','cache-control':'max-age=31536000'},body:blob}).then(function(r){if(!r.ok)throw new Error('subida '+r.status);return path})})})
- .then(function(path){S.og=path;S.ogs=sig;return patchCfg().then(function(){borraFoto(old);if(avisa)toast('¡Tarjeta lista! En unos minutos el robot la publica.')},function(e){S.og=old;throw e})})
+ .then(function(path){var h=oldh.slice();if(old)h.push(old);while(h.length>3)borrar.push(h.shift());S.og=path;S.ogs=sig;S.ogh=h;return patchCfg().then(function(){borrar.forEach(borraFoto);if(avisa)toast('¡Tarjeta lista! En unos minutos el robot la publica.')},function(e){S.og=old;S.ogh=oldh;throw e})})
  .catch(function(e){if(avisa||!TERR){TERR=true;toast('No se pudo preparar tu tarjeta ('+String(e&&e.message||'error').slice(0,40)+').')}})
  .then(function(){GEN=false;[srcLocal,tmp].forEach(function(u){if(u&&u.indexOf('blob:')==0)try{URL.revokeObjectURL(u)}catch(e){}})})}
 function revisaTarjeta(){if(LO&&PAGE&&!GEN&&(!S.og||S.ogs!==sigT()))generaTarjeta()}
