@@ -29,6 +29,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, os, re, shutil, html, urllib.request
+          from datetime import datetime, timezone
 
           SB = os.environ['SB_URL'].rstrip('/')
           KEY = os.environ['SB_KEY']
@@ -45,8 +46,22 @@ jobs:
               except Exception:
                   return False
 
+          def pro_activo(v):
+              try:
+                  d = datetime.fromisoformat(str(v).replace('Z', '+00:00'))
+                  if d.tzinfo is None:
+                      d = d.replace(tzinfo=timezone.utc)
+                  return d > datetime.now(timezone.utc)
+              except Exception:
+                  return False
+
+          def limpia(v, n):
+              if not isinstance(v, str):
+                  return ''
+              return re.sub(r'[\x00-\x1f\x7f]+', ' ', v).strip()[:n]
+
           def pedir(offset):
-              url = f"{SB}/rest/v1/pages?select=username,config&order=username&limit=1000&offset={offset}"
+              url = f"{SB}/rest/v1/pages?select=username,config,pro_until&order=username&limit=1000&offset={offset}"
               req = urllib.request.Request(url, headers={'apikey': KEY})
               with urllib.request.urlopen(req, timeout=30) as r:
                   return json.load(r)
@@ -83,25 +98,31 @@ jobs:
                   if (previo is not None and propia in previo) or existe(propia):
                       img = propia
               dims = "" if img != general else '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">'
-              titulo = f"{nombre} te invita a Deek"
+              px = cfg.get('px') if isinstance(cfg.get('px'), dict) else {}
+              ct = cd = ''
+              if pro_activo(p.get('pro_until')):
+                  ct = limpia(px.get('ct'), 60)
+                  cd = limpia(px.get('cd'), 120)
+              titulo = ct or f"{nombre} te invita a Deek"
+              desc = cd or DESC
               destino = f"../../?u={u}"
               pagina = f"""<!doctype html>
           <html lang="es"><head><meta charset="utf-8">
           <meta name="viewport" content="width=device-width,initial-scale=1">
           <title>{e(nombre)} | LandingDeek</title>
-          <meta name="description" content="{e(DESC)}">
+          <meta name="description" content="{e(desc)}">
           <link rel="canonical" href="{e(SITE)}/u/{u}/">
           <meta property="og:type" content="website">
           <meta property="og:site_name" content="LandingDeek">
           <meta property="og:title" content="{e(titulo)}">
-          <meta property="og:description" content="{e(DESC)}">
+          <meta property="og:description" content="{e(desc)}">
           <meta property="og:url" content="{e(SITE)}/u/{u}/">
           <meta property="og:image" content="{e(img)}">
           <meta property="og:image:type" content="image/jpeg">
           {dims}
           <meta name="twitter:card" content="summary_large_image">
           <meta name="twitter:title" content="{e(titulo)}">
-          <meta name="twitter:description" content="{e(DESC)}">
+          <meta name="twitter:description" content="{e(desc)}">
           <meta name="twitter:image" content="{e(img)}">
           <meta http-equiv="refresh" content="0;url={destino}">
           <script>location.replace("{destino}"+location.hash)</script>
