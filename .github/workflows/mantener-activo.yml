@@ -1,0 +1,26 @@
+name: Mantener Supabase activo
+
+# Una vez al día toca la base de datos para que Supabase no la pause por falta de uso.
+# Si la base ya estuviera pausada o con problemas, esta tarea falla y GitHub te avisa por correo.
+on:
+  schedule:
+    - cron: '17 13 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tocar la base de datos
+        env:
+          SB_URL: https://sslctjjthrwtyxskdvwe.supabase.co
+          SB_KEY: sb_publishable_VQ8Xcu7hHf9mqMrnIkU2Xg_dIAg1au3
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 \
+            -H "apikey: $SB_KEY" \
+            "$SB_URL/rest/v1/pages?select=username&limit=1")
+          echo "Respuesta de Supabase: $code"
+          if [ "$code" != "200" ]; then
+            echo "La base no respondió bien. Revisa si está pausada en Supabase."
+            exit 1
+          fi
